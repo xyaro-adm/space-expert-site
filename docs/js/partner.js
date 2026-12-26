@@ -30,6 +30,18 @@
     id('inv-each').textContent = T.each(fmt(e), fmt(m)); id('inv-sum').textContent = T.sum(fmt(N.value * m)); id('inv-mult').textContent = T.add(fmt(e), fmt(m));
   };
   N.addEventListener('input', inv); E.addEventListener('input', inv); inv();
+  // стрелки и счётчик на фото: переключают те же вкладки
+  {
+    const st = $('.sp-stage'), tb = $$('.sp-switch [role=tab]');
+    if (st && tb.length) {
+      const n = document.createElement('div'); n.className = 'spn'; const ic = k => `<svg class="i"><use href="#i-${k}"/></svg>`;
+      n.innerHTML = `<button type="button" class="ar pv" aria-label="←">${ic('left')}</button><button type="button" class="ar nx" aria-label="→">${ic('arrow')}</button><b></b>`; st.append(n);
+      const at = () => tb.findIndex(t => t.getAttribute('aria-selected') === 'true');
+      const show = () => { const l = tb[0].parentNode, t = tb[at()]; if (!t) return; $('b', n).textContent = at() + 1 + '/' + tb.length; if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: t.offsetLeft - 15, behavior: 'smooth' }); };
+      $$('.ar', n).forEach((b, k) => b.addEventListener('click', () => tb[(at() + (k ? 1 : -1) + tb.length) % tb.length].click()));
+      tb.forEach(t => new MutationObserver(show).observe(t, { attributes: true, attributeFilter: ['aria-selected'] })); show();
+    }
+  }
   const tabs = $$('.sp-switch [role=tab]'), go = i => tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; id(t.getAttribute('aria-controls')).hidden = n !== i; });
   tabs.forEach((t, i) => { t.addEventListener('click', () => go(i)); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const k = (i + d + tabs.length) % tabs.length; go(k); tabs[k].focus(); } }); });
   const w = $$('.rot .w'); let k = 0; if (w.length && !matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { w[k].classList.remove('on'); k = (k + 1) % w.length; w[k].classList.add('on'); }, 2200);
